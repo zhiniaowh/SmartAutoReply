@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      width: 500px;
+      padding: 15px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 15px;
+      position: relative;
+    }
+    .header h2 {
+      margin: 0;
+      font-size: 18px;
+      display: inline-block;
+    }
+    .header .version {
+      position: absolute;
+      right: 15px;
+      bottom: 8px;
+      font-size: 12px;
+      opacity: 0.8;
+      font-weight: normal;
+    }
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #ddd;
+      margin-bottom: 15px;
+    }
+    .tab {
+      flex: 1;
+      padding: 12px 20px;
+      background-color: #f5f5f5;
+      border: 1px solid #ddd;
+      border-bottom: none;
+      cursor: pointer;
+      text-align: center;
+      font-weight: bold;
+      color: #666;
+    }
+    .tab.active {
+      background-color: #2196F3;
+      color: white;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #555;
+    }
+    textarea {
+      width: 100%;
+      height: 80px;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    .strategy-settings {
+      border: 1px solid #eee;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      background-color: #f9f9f9;
+    }
+    .keyword-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 15px;
+      table-layout: fixed;
+    }
+    .keyword-table th,
+    .keyword-table td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .keyword-table th {
+      background-color: #f5f5f5;
+      font-weight: bold;
+    }
+    .keyword-table th:nth-child(1),
+    .keyword-table td:nth-child(1) {
+      width: 20%;
+    }
+    .keyword-table th:nth-child(2),
+    .keyword-table td:nth-child(2) {
+      width: 40%;
+    }
+    .keyword-table th:nth-child(3),
+    .keyword-table td:nth-child(3) {
+      width: 20%;
+    }
+    .keyword-table th:nth-child(4),
+    .keyword-table td:nth-child(4) {
+      width: 20%;
+    }
+    .reply-cell {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: relative;
+      cursor: pointer;
+    }
+    .reply-cell:hover::after {
+      content: attr(data-full-text);
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #333;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      z-index: 1000;
+      white-space: normal;
+      word-wrap: break-word;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      max-width: 300px;
+      min-width: 150px;
+      display: block;
+      pointer-events: none;
+      opacity: 1;
+    }
+
+    
+    .reply-cell:hover::before {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 6px solid #333;
+      z-index: 1001;
+    }
+    .keyword-table .action-buttons {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+    }
+    .edit-btn, .delete-btn {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .edit-btn {
+      background-color: #2196F3;
+      color: white;
+    }
+    .delete-btn {
+      background-color: #f44336;
+      color: white;
+    }
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 20px;
+    }
+    .pagination button {
+      padding: 5px 10px;
+      border: 1px solid #ddd;
+      background-color: white;
+      cursor: pointer;
+    }
+    .pagination button.active {
+      background-color: #2196F3;
+      color: white;
+    }
+    .page-ellipsis {
+      padding: 5px 10px;
+      color: #666;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+    }
+    .add-keyword-btn {
+      background-color: #2196F3;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+      background-color: white;
+      margin: 15% auto;
+      padding: 20px;
+      border-radius: 8px;
+      width: 80%;
+      max-width: 400px;
+      position: relative;
+    }
+    .close {
+      position: absolute;
+      right: 15px;
+      top: 15px;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .modal-buttons button {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .confirm-btn {
+      background-color: #2196F3;
+      color: white;
+    }
+    .cancel-btn {
+      background-color: #f5f5f5;
+      color: #333;
+    }
+    .global-settings {
+      margin-top: 15px;
+      padding: 12px;
+      background-color: #f9f9f9;
+      border-radius: 4px;
+    }
+    .interval-display {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .interval-display input {
+      width: 80px;
+    }
+    .goto-button-group {
+      margin-top: 15px;
+      margin-bottom: 8px;
+    }
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .save-btn {
+      background-color: #4CAF50;
+      color: white;
+    }
+    .save-btn:hover {
+      background-color: #45a049;
+    }
+    .start-btn {
+      background-color: #2196F3;
+      color: white;
+    }
+    .start-btn:hover {
+      background-color: #1976D2;
+    }
+    .stop-btn {
+      background-color: #f44336;
+      color: white;
+    }
+    .stop-btn:hover {
+      background-color: #d32f2f;
+    }
+    .goto-douyin-btn {
+      background-color: #ff6b35;
+      color: white;
+      width: 100%;
+      margin: 0;
+    }
+    .goto-douyin-btn:hover {
+      background-color: #e55a2b;
+    }
+    .status {
+      text-align: center;
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+    .status.running {
+      background-color: #e8f5e8;
+      color: #2e7d32;
+    }
+    .status.stopped {
+      background-color: #ffebee;
+      color: #c62828;
+    }
+    .contact-info {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background-color: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #495057;
+      text-align: center;
+    }
+    .contact-info span:first-child {
+      color: #6c757d;
+    }
+    .contact-info span:last-child {
+      color: #007bff;
+      font-weight: 500;
+    }
+    .help-links {
+      position: fixed;
+      right: 15px;
+      font-size: 10px;
+      z-index: 1000;
+      color: #495057;
+      text-align: right;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .help-links a {
+      color: #007bff;
+      text-decoration: none;
+    }
+    .help-links a:hover {
+      text-decoration: underline;
+    }
+    .help-links-separator {
+      color: #6c757d;
+      margin: 0 2px;
+    }
+
+    .update-modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+    .update-modal-content {
+      background-color: white;
+      margin: 15% auto;
+      padding: 20px;
+      border-radius: 8px;
+      width: 80%;
+      max-width: 400px;
+      position: relative;
+      text-align: center;
+    }
+    .update-modal .close {
+       display: none; /* 强制升级时隐藏关闭按钮 */
+     }
+    .update-info {
+      margin: 15px 0;
+      color: #333;
+    }
+    .current-version {
+      color: #666;
+      font-size: 14px;
+    }
+    .latest-version {
+      color: #2196F3;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .update-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .update-buttons button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .update-now-btn {
+      background-color: #4CAF50;
+      color: white;
+    }
+    .update-later-btn {
+      background-color: #f5f5f5;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>飞鸟私信助手</h2>
+    <div class="version" id="headerVersion">版本：加载中...</div>
+  </div>
+
+  <!-- 标签页导航 -->
+  <div class="tabs">
+    <div class="tab active" data-tab="keyword">关键词回复</div>
+    <div class="tab" data-tab="interval">收到消息回复</div>
+  </div>
+  
+  <!-- 关键词回复标签页内容 -->
+  <div id="keyword-tab" class="tab-content active">
+    <button id="addKeywordBtn" class="add-keyword-btn">新增</button>
+    
+    <table class="keyword-table">
+      <thead>
+        <tr>
+          <th>关键词</th>
+          <th>回复消息</th>
+          <th>匹配类型</th>
+          <!-- <th>是否开启</th> -->
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="keywordTableBody">
+        <!-- 关键词数据将在这里动态生成 -->
+      </tbody>
+    </table>
+    
+    <div class="pagination" id="pagination">
+      <!-- 分页按钮将通过JavaScript动态生成 -->
+    </div>
+  </div>
+  
+  <!-- 收到消息回复标签页内容 -->
+  <div id="interval-tab" class="tab-content">
+    <p style="color: #666; margin-bottom: 10px;">用户发送任意消息后，回复该内容。<br>如匹配到关键词回复，将不会执行此回复</p>
+
+    <div class="form-group">
+      <textarea id="replyMessage" placeholder="请输入自动回复的内容..."></textarea>
+    </div>
+    
+    <div class="interval-display">
+      <span>间隔时间</span>
+      <input type="number" id="replyInterval" min="1" max="1440" value="1">
+      <span>分钟</span>
+    </div>
+  </div>
+  
+  <!-- 全局检测间隔设置 -->
+  <div class="global-settings">
+    <div class="interval-display">
+      <span>检测间隔设置（秒）：</span>
+      <input type="number" id="checkInterval" min="3" max="300" value="3">
+      <span>建议设置3-300秒之间，默认3秒</span>
+    </div>
+  </div>
+
+  <!-- 跳转按钮单独一行 -->
+  <div class="goto-button-group">
+    <button id="gotoDouyinBtn" class="goto-douyin-btn">跳转到抖音创作者中心</button>
+  </div>
+  
+  <!-- 其他功能按钮一行 -->
+  <div class="button-group">
+    <button id="saveBtn" class="save-btn">保存设置</button>
+    <button id="startBtn" class="start-btn">开始监控</button>
+    <button id="stopBtn" class="stop-btn">停止监控</button>
+  </div>
+  
+  <div id="status" class="status stopped">状态：已停止</div>
+  
+  <!-- 客服联系方式 -->
+  <div id="contactInfo" class="contact-info" style="display: none;">
+    <span>联系客服 </span><span id="contactDetails"></span>
+  </div>
+
+  <!-- 帮助链接 -->
+  <div id="helpLinks" class="help-links" style="display: none;">
+    <!-- 帮助链接将通过JavaScript动态生成 -->
+  </div>
+
+  
+  <!-- 强制升级提示模态框 -->
+   <div id="updateModal" class="update-modal">
+     <div class="update-modal-content">
+       <h3>🚀 升级通知</h3>
+       <div class="update-info">
+         <div class="current-version">当前版本：<span id="modalCurrentVersion"></span></div>
+         <div class="latest-version">最低要求版本：<span id="modalLatestVersion"></span></div>
+         <div style="margin-top: 15px; color: #e74c3c; font-size: 14px; font-weight: bold;" id="updateDescription">
+           检测到您的版本过低，为了确保功能正常使用，请立即升级到最新版本。
+         </div>
+       </div>
+       <div class="update-buttons">
+         <button class="update-now-btn" id="updateNowBtn" style="width: 100%;">立即升级</button>
+       </div>
+     </div>
+   </div>
+  
+  <!-- 添加关键词模态框 -->
+  <div id="keywordModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h3>添加关键词回复</h3>
+      <div class="form-group">
+        <label>关键词</label>
+        <input type="text" id="newKeyword" placeholder="输入关键词...">
+      </div>
+      <div class="form-group">
+        <label>回复消息</label>
+        <textarea id="keywordReply" placeholder="输入对应回复内容..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>匹配类型</label>
+        <select id="keywordMatchType">
+          <option value="exact">完全匹配</option>
+          <option value="partial">部分匹配</option>
+        </select>
+      </div>
+      <div class="modal-buttons">
+        <button class="cancel-btn" id="cancelBtn">取消</button>
+        <button class="confirm-btn" id="confirmBtn">确定</button>
+      </div>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

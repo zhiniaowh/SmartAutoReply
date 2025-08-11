@@ -1,0 +1,33 @@
+{
+  "name": "飞鸟私信助手",
+  "version": "1.0.0",
+  "description": "自动检测私信并回复的谷歌插件",
+  "buildTime": "2025-08-08T17:32:49.801Z",
+  "buildTimestamp": "20250808T173249",
+  "packageVersion": "1.0.0",
+  "files": {
+    "obfuscated": [
+      "content.js",
+      "background.js",
+      "popup.js"
+    ],
+    "copied": [
+      "manifest.json",
+      "popup.html"
+    ],
+    "docs": [
+      "README.md"
+    ]
+  },
+  "obfuscation": {
+    "enabled": true,
+    "level": "high",
+    "features": [
+      "controlFlowFlattening",
+      "deadCodeInjection",
+      "stringArray",
+      "stringArrayEncoding",
+      "identifierNamesGenerator"
+    ]
+  }
+}
